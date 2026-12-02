@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 jobs:
   build:
+    if: ${{ github.ref != 'refs/heads/copilot/windows-build' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:

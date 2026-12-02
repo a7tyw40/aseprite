@@ -1,0 +1,34 @@
+name: Windows runtime dependency
+on:
+  push:
+    paths:
+    - '.github/workflows/windows-runtime-dependency.yml'
+jobs:
+  collect:
+    runs-on: windows-latest
+    steps:
+    - name: Collect OpenSSL runtime DLL
+      shell: pwsh
+      run: |
+        $searchDirs = @($env:PATH -split ';')
+        $searchDirs += @(
+          "$env:ProgramFiles\Git\mingw64\bin",
+          "$env:ProgramFiles\Git\usr\bin",
+          "$env:ProgramFiles\OpenSSL-Win64\bin"
+        )
+        $dll = $searchDirs |
+          Where-Object { $_ -and (Test-Path $_) } |
+          ForEach-Object { Join-Path $_ 'libcrypto-3-x64.dll' } |
+          Where-Object { Test-Path $_ } |
+          Select-Object -First 1
+        if (-not $dll) {
+          throw 'Could not find libcrypto-3-x64.dll on the Windows runner.'
+        }
+        New-Item -ItemType Directory -Force -Path package | Out-Null
+        Copy-Item $dll package/
+        Write-Host "Collected $dll"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: windows-openssl-runtime
+        path: package/libcrypto-3-x64.dll
+        if-no-files-found: error
