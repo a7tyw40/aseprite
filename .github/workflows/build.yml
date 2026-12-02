@@ -97,6 +97,13 @@ jobs:
       shell: bash
       run: |
         cd build && ninja
+    - name: Publish Windows GUI executable
+      if: ${{ runner.os == 'Windows' && matrix.ui == 'gui' && matrix.build_type == 'RelWithDebInfo' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: aseprite-windows-x64
+        path: build/bin/
+        if-no-files-found: error
     - name: Running C++ Tests
       shell: bash
       run: |
@@ -114,10 +121,3 @@ jobs:
         export ASEPRITE=$PWD/build/bin/aseprite
         cd tests
         $XVFB bash run-tests.sh
-    - name: Publish Windows GUI executable
-      if: ${{ runner.os == 'Windows' && matrix.ui == 'gui' && matrix.build_type == 'RelWithDebInfo' }}
-      uses: actions/upload-artifact@v4
-      with:
-        name: aseprite-windows-x64
-        path: build/bin/
-        if-no-files-found: error
